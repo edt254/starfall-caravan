@@ -14,7 +14,7 @@ you just played — and each lantern you light adds +2 to the next card. A chain
 of four turns a paper lantern into a comet. Sequencing your hand, not raw
 numbers, is how voyages are won.
 
-- **20 original cards**, each painted: Comet Fox, Lightning Koi, the Teapot
+- **32 original cards**, each painted: Comet Fox, Lightning Koi, the Teapot
   Golem, Maple Phoenix, Aurora Stag, the Sun Beetle City and friends.
 - **Duels with intent**: the rival's hand sits face down across the felt, but
   their next move is always shown. Block it, frost it weaker, burn them down,
@@ -26,6 +26,9 @@ numbers, is how voyages are won.
   voyage exactly; the Daily Seed button deals today's.
 - **Victory and defeat chronicles** with final score, the deck that sailed,
   best chain, and both captains' fates.
+- **Three modes**: the eight-night Voyage, Boss Rush (all five rivals back to
+  back), and Endless Voyage after the whale; plus a collection screen showing
+  all 32 cards.
 
 ## Controls
 
@@ -47,7 +50,7 @@ Deep links: `?screen=duel`, `?screen=map`, `?screen=market`,
 
 ## Layout
 
-- `game/src/data.js` — suits, the twenty cards, rivals, relics, the route.
+- `game/src/data.js` — suits, the thirty-two cards, rivals, relics, the route.
 - `game/src/game.js` — canvas renderer, duel engine, map, market, chronicle.
 - `game/art/` — the painted sheets: the caravan, the islands, cards, cast.
 - `main.ts` — hand-in program; writes `dossier.json` via the kit vendor file.

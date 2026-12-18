@@ -244,9 +244,9 @@ function drawCard(inst, x, y, opts = {}) {
   parch.addColorStop(0, '#f6e7c6'); parch.addColorStop(1, '#e2c99a');
   rr(12, 178, CARD_W - 24, 62, 9); ctx.fillStyle = parch; ctx.fill();
   ctx.strokeStyle = 'rgba(110,80,35,.55)'; ctx.lineWidth = 1; ctx.stroke();
-  const lines = wrap(upgradedText(card, up), 24).slice(0, 3);
+  const lines = wrap(upgradedText(card, up), 21).slice(0, 3);
   lines.forEach((line, i) =>
-    text(line, CARD_W / 2, 209 + (i - (lines.length - 1) / 2) * 17.5, 14.5, '#2c2110', 'center', SANS, 700));
+    text(line, CARD_W / 2, 209 + (i - (lines.length - 1) / 2) * 17.5, 14, '#2c2110', 'center', SANS, 700));
   /* cost orb, rarity gem */
   orb(24, 24, 19, '#8a4d05', '#f0a83c', String(card.cost), 23, '#fff3d0');
   diamond(CARD_W / 2, CARD_H - 6, 11, rare.gem);
@@ -330,6 +330,7 @@ function newVoyage(seed) {
     deck: STARTER_DECK.map(id => ({ id, up: false })),
     relics: ['compass'], duelsWon: 0, cardsPlayed: 0, bestChain: 0,
     duel: null, offer: [], shop: null, won: false, place: '',
+    mode: 'voyage', loop: 0, rush: 0,
   };
 }
 const hasRelic = id => G && G.relics.includes(id);
@@ -349,10 +350,10 @@ function burst(x, y, colour, n = 26) {
 /* ---------- duels ---------- */
 function startDuel(rivalIdx, kind, place) {
   const base = RIVALS[rivalIdx];
-  const scale = kind === 'elite' ? 1.18 : 1;
+  const scale = (kind === 'elite' ? 1.18 : 1) * (1 + (G.loop || 0) * .3);
   G.place = place;
   G.duel = {
-    rival: base, kind, hp: Math.round(base.hp * scale), maxHp: Math.round(base.hp * scale),
+    rival: base, rivalIdx, kind, hp: Math.round(base.hp * scale), maxHp: Math.round(base.hp * scale),
     block: 0, burn: 0, frost: 0, vuln: 0, strength: 0, moveIdx: ri(base.moves.length),
     turn: 0, energy: 3, blockP: 0, strengthP: 0, vulnP: 0,
     draw: shuffled(G.deck), hand: [], discard: [], chain: 0, lastSuit: null,
@@ -462,6 +463,14 @@ function winDuel() {
   addScore(d.kind === 'boss' ? 1500 : d.kind === 'elite' ? 650 : 400, d.rival.short);
   if (hasRelic('kettle')) G.hp = Math.min(G.maxHp, G.hp + 6);
   sfx.win(); burst(640, 320, '#ffd873', 90);
+  if (G.mode === 'bossrush') {
+    if (d.rivalIdx >= RIVALS.length - 1) return finishVoyage(true);
+    G.rush = d.rivalIdx + 1; G.night = G.rush;
+    G.hp = Math.min(G.maxHp, G.hp + 14);
+    const rare = pick(CARDS.filter(c => c.rarity !== 'common'));
+    G.deck.push({ id: rare.id, up: false });
+    return startDuel(G.rush, G.rush === 4 ? 'boss' : 'elite', 'Boss Rush · ' + RIVALS[G.rush].short);
+  }
   if (d.kind === 'boss') return finishVoyage(true);
   const pool = CARDS.filter(c => !STARTER_DECK.includes(c.id) || c.rarity !== 'common');
   G.offer = shuffled(pool).slice(0, 3).map(c => ({ id: c.id, up: false }));
@@ -590,17 +599,28 @@ function drawTitle() {
     const d = new Date(); newVoyage(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
     screen = 'map';
   }, { size: 14 });
+  button(430, 424, 196, 40, '⚔  BOSS RUSH', () => {
+    const d = new Date();
+    newVoyage(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+    G.mode = 'bossrush'; G.night = 0;
+    G.deck.push({ id:'vine-dragon', up:true }, { id:'aurora-stag', up:false }, { id:'gilded-hour', up:false });
+    G.relics = ['compass','pearl','kettle'];
+    startDuel(0, 'elite', 'Boss Rush · ' + RIVALS[0].short); sfx.play();
+  }, { size: 14.5, spacing: 1.5 });
+  button(654, 424, 196, 40, '✦  ALL 32 CARDS', () => { overlay = 'collection'; sfx.play(); },
+         { size: 14.5, spacing: 1.5 });
   /* the hand you will sail with, fanned over the bow */
   const fan = ['maple-phoenix', 'lightning-koi', 'star-cat', 'vine-dragon', 'aurora-stag', 'sun-beetle'];
   fan.forEach((id, i) => {
     const t = i - (fan.length - 1) / 2;
     const bob = FROZEN ? 0 : Math.sin(clock * 1.3 + i * .8) * 5;
-    drawCard({ id, up: i === 2 }, W/2 + t * 154, 606 + Math.abs(t) * 15 + bob,
-             { rot: t * .08, glow: i === 2 || i === 5 });
+    drawCard({ id, up: i === 2 }, W/2 + t * 166, 612 + Math.abs(t) * 14 + bob,
+             { scale: 1.13, rot: t * .075, glow: i === 2 || i === 5 });
   });
   /* corner promises, all of them kept */
-  shadowText('20 CARDS  ·  4 SUITS  ·  8 NIGHTS  ·  5 RIVALS  ·  MARKETS, RELICS, ONE WHALE',
-             W/2, 780, 13.5, '#ffe2a8', 'center', SANS, 800, 2.5, 10);
+  panel(322, 758, 636, 36, 18, 'rgba(8,11,30,.92)');
+  text('32 CARDS  ·  4 SUITS  ·  8 NIGHTS  ·  5 RIVALS  ·  3 MODES',
+       W/2, 777, 15, '#ffe2a8', 'center', SANS, 800, 2);
   vignette(.34);
 }
 
@@ -620,7 +640,7 @@ function statusChips(x, y, list, alignRight = false) {
 function drawDuel() {
   const d = G.duel, rival = d.rival, move = intent();
   cover(ART.ship, 0, 0, W, H);
-  ctx.fillStyle = 'rgba(7,10,30,.52)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(7,10,30,.36)'; ctx.fillRect(0, 0, W, H);
   /* the duelling table: lacquered teal, gilded rim, a painted moon */
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
@@ -742,12 +762,12 @@ function drawDuel() {
 
   /* --- your hand --- */
   const n = d.hand.length;
-  const spacing = n > 6 ? 128 : n > 5 ? 155 : 168;
-  const scale = n > 6 ? .92 : n > 5 ? .97 : 1;
+  const spacing = n > 6 ? 128 : n > 5 ? 155 : 178;
+  const scale = n > 6 ? .92 : n > 5 ? .97 : 1.1;
   let hovered = -1;
   const spots = d.hand.map((inst, i) => {
     const t = i - (n - 1) / 2;
-    return { x: 640 + t * spacing, y: 656 + Math.abs(t) * 10, rot: t * .045, t };
+    return { x: 640 + t * spacing, y: 648 + Math.abs(t) * 10, rot: t * .04, t };
   });
   spots.forEach((s, i) => {
     if (Math.abs(mouse.x - s.x) < CARD_W * scale / 2 && Math.abs(mouse.y - s.y) < CARD_H * scale / 2) hovered = i;
@@ -900,7 +920,7 @@ function drawMarket() {
       return;
     }
     const afford = G.gold >= item.price;
-    drawCard(item.inst, x, 340, { scale: 1.08, price: item.price, dim: !afford, glow: afford });
+    drawCard(item.inst, x, 338, { scale: 1.17, price: item.price, dim: !afford, glow: afford });
     buttons.push({ x: x - 98, y: 200, w: 196, h: 290, onClick: () => {
       if (G.gold < item.price) return floater(x, 180, 'Not enough gold', '#ff9a8a', 19);
       G.gold -= item.price; item.sold = true; G.deck.push(item.inst); sfx.coin(); burst(x, 340, '#ffd873', 40);
@@ -1011,14 +1031,18 @@ function drawEnd() {
   });
   relicRow(640 - (G.relics.length - 1) * 21, 508, G.relics, 16);
   /* the deck that did it */
-  text('THE DECK THAT SAILED', 640, 552, 11.5, '#aebbe0', 'center', SANS, 800, 3.5);
+  text('THE DECK THAT SAILED', 640, 546, 12.5, '#aebbe0', 'center', SANS, 800, 3.5);
   const show = G.deck.slice(-6);
   show.forEach((inst, i) => {
     const t = i - (show.length - 1) / 2;
-    drawCard(inst, 640 + t * 104, 656 + Math.abs(t) * 8, { scale: .68, rot: t * .07, glow: Math.abs(t) < 1 });
+    drawCard(inst, 640 + t * 118, 650 + Math.abs(t) * 8, { scale: .8, rot: t * .06, glow: Math.abs(t) < 1 });
   });
-  button(490, 748, 300, 46, '✦  SAIL AGAIN', () => { newVoyage((Math.random() * 90000 + 1000) | 0); screen = 'map'; },
+  button(330, 748, 290, 46, '✦  SAIL AGAIN', () => { newVoyage((Math.random() * 90000 + 1000) | 0); screen = 'map'; },
          { primary: true, size: 17, serif: true, spacing: 2.5 });
+  if (won) button(660, 748, 290, 46, '∞  ENDLESS VOYAGE', () => {
+    G.loop = (G.loop || 0) + 1; G.mode = 'endless'; G.night = 0; G.visited = [];
+    G.hp = G.maxHp; screen = 'map'; sfx.win();
+  }, { size: 16, serif: true, spacing: 2 });
   vignette(.3);
 }
 
@@ -1031,7 +1055,7 @@ function drawHelp() {
     ['✦', 'The Lantern Chain', 'Each turn the moon favours one suit. Play favoured cards — or keep\nmatching the last suit — and every lantern you light adds +2 to the\nnext card. A chain of four turns a lantern into a comet.'],
     ['⚔', 'Read the rival', 'Their next move is always shown, damage and all. Block it, frost it\nweaker, or finish them first. Burn ticks, Vulnerable multiplies.'],
     ['☾', 'Eight nights', 'Duels, markets and quiet harbours, with a choice of harbours on\nsome nights. Elites pay better and hit harder. The whale is waiting.'],
-    ['◎', 'Build the deck', 'Win cards, buy relics, gild favourites at rest. Twenty cards, four\nsuits, six relics — no two seeds sail the same voyage.'],
+    ['◎', 'Build the deck', 'Win cards, buy relics, gild favourites at rest. Thirty-two cards, four\nsuits, six relics — no two seeds sail the same voyage.'],
     ['⌨', 'Controls', 'Click cards, or press 1–7. Space ends the turn. D deck · H help ·\nM mute. ?seed=1234 replays a voyage exactly.'],
   ];
   rows.forEach(([glyph, title, body], i) => {
@@ -1108,8 +1132,8 @@ function openScreen(name) {
     d.hp = name === 'boss' ? 86 : 67; d.turn = 4; d.energy = 3; d.blockP = 14; d.strengthP = 1;
     d.burn = 3; d.frost = 1; d.vuln = 2; d.chain = 3; d.lastSuit = 'tide'; d.favoured = 'tide';
     d.moveIdx = 0; d.enemyHand = 4;
-    d.hand = ['comet-fox','aurora-stag','storm-shoal','clockwork-owl','maple-phoenix','vine-dragon']
-      .map((id, i) => ({ id, up: i === 5 }));
+    d.hand = ['aurora-stag','storm-shoal','maple-phoenix','star-cat','vine-dragon']
+      .map((id, i) => ({ id, up: i === 4 }));
     d.draw = G.deck.slice(0, 7); d.discard = G.deck.slice(7, 12);
     d.played = { inst: { id: 'lightning-koi', up: false }, at: clock };
     d.log = ['MOON PRINCESS — Petal Feint'];
@@ -1136,6 +1160,17 @@ function openScreen(name) {
     G.score += Math.max(0, G.hp) * 12 + G.bestChain * 120;
     screen = 'end';
   }
+}
+
+function drawCollection() {
+  ctx.fillStyle = 'rgba(4,6,18,.92)'; ctx.fillRect(0, 0, W, H);
+  shadowText('THE CARAVAN COLLECTION', 640, 44, 34, '#ffe9b8', 'center', SERIF, 800, 4, 12);
+  text('32 cards  ·  4 suits  ·  6 relics  ·  every card can be gilded (+)', 640, 76, 15, '#aebbe0', 'center', SANS, 700, 1);
+  CARDS.forEach((card, i) => {
+    const x = 108 + (i % 8) * 152, y = 196 + Math.floor(i / 8) * 162;
+    drawCard({ id: card.id, up: false }, x, y, { scale: .6, glow: card.rarity === 'rare' });
+  });
+  button(540, 742, 200, 44, 'CLOSE  ✕', () => { overlay = null; }, { primary: true, size: 15, spacing: 2 });
 }
 
 /* ---------- input and the loop ---------- */
@@ -1178,7 +1213,10 @@ function frame(now) {
      market: drawMarket, rest: drawRest, end: drawEnd })[screen]();
   ctx.restore();
   drawFx();
-  if (overlay) { buttons = []; overlay === 'help' ? drawHelp() : drawDeck(); }
+  if (overlay) { buttons = [];
+    if (overlay === 'help') drawHelp();
+    else if (overlay === 'collection') drawCollection();
+    else drawDeck(); }
   if (artReady < 4 && !FROZEN) {
     ctx.fillStyle = 'rgba(5,8,22,.55)'; ctx.fillRect(0, 0, W, H);
     shadowText('☾  raising the lanterns…', W/2, H/2, 24, '#ffe2a8', 'center', SERIF, 400, 2, 12);
