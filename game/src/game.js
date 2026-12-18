@@ -244,7 +244,7 @@ function drawCard(inst, x, y, opts = {}) {
   parch.addColorStop(0, '#f6e7c6'); parch.addColorStop(1, '#e2c99a');
   rr(12, 178, CARD_W - 24, 62, 9); ctx.fillStyle = parch; ctx.fill();
   ctx.strokeStyle = 'rgba(110,80,35,.55)'; ctx.lineWidth = 1; ctx.stroke();
-  const lines = wrap(upgradedText(card, up), 21).slice(0, 3);
+  const lines = wrap(upgradedText(card, up), 19).slice(0, 3);
   lines.forEach((line, i) =>
     text(line, CARD_W / 2, 209 + (i - (lines.length - 1) / 2) * 17.5, 14, '#2c2110', 'center', SANS, 700));
   /* cost orb, rarity gem */
@@ -726,7 +726,13 @@ function drawDuel() {
     ctx.restore();
     text('PLAYED', 330, 262, 11, '#ffe2a8', 'center', SANS, 800, 3);
   }
-  shadowText(G.place.toUpperCase() + '   ·   TURN ' + d.turn, 640, 444, 13.5, '#c9d4f2', 'center', SANS, 800, 3, 8);
+  if (d.chain >= 2) {
+    panel(452, 426, 376, 40, 20, 'rgba(122,52,4,.94)');
+    text('✦  LANTERN CHAIN ×' + d.chain + '  ·  NEXT +' + chainBonus() + '  ✦',
+         640, 447, 19, '#fff3d0', 'center', SANS, 800, 1);
+  } else {
+    shadowText(G.place.toUpperCase() + '   ·   TURN ' + d.turn, 640, 444, 13.5, '#c9d4f2', 'center', SANS, 800, 3, 8);
+  }
   /* the chain itself, strung across the felt as lit lanterns */
   ctx.save();
   ctx.strokeStyle = 'rgba(240,199,110,.5)'; ctx.lineWidth = 1.6;
@@ -780,7 +786,7 @@ function drawDuel() {
     const box = drawCard(inst, s.x, s.y - lift, {
       scale: i === hovered && !FROZEN ? scale * 1.09 : scale,
       rot: i === hovered ? 0 : s.rot,
-      glow: playable && (card.suit === d.favoured || card.suit === d.lastSuit),
+      glow: playable,
       dim: !playable,
     });
     buttons.push({ x: box.x + 14, y: box.y, w: box.w - 28, h: box.h, onClick: () => playCard(i), card: true });
