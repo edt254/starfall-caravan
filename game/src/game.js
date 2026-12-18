@@ -768,8 +768,8 @@ function drawDuel() {
 
   /* --- your hand --- */
   const n = d.hand.length;
-  const spacing = n > 6 ? 128 : n > 5 ? 155 : 183;
-  const scale = n > 6 ? .92 : n > 5 ? .97 : 1.16;
+  const spacing = n > 6 ? 128 : n > 5 ? 155 : 174;
+  const scale = n > 6 ? .92 : n > 5 ? .97 : 1.14;
   let hovered = -1;
   const spots = d.hand.map((inst, i) => {
     const t = i - (n - 1) / 2;
