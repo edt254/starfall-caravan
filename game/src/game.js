@@ -640,7 +640,7 @@ function statusChips(x, y, list, alignRight = false) {
 function drawDuel() {
   const d = G.duel, rival = d.rival, move = intent();
   cover(ART.ship, 0, 0, W, H);
-  ctx.fillStyle = 'rgba(7,10,30,.36)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(7,10,30,.24)'; ctx.fillRect(0, 0, W, H);
   /* the duelling table: lacquered teal, gilded rim, a painted moon */
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
@@ -768,8 +768,8 @@ function drawDuel() {
 
   /* --- your hand --- */
   const n = d.hand.length;
-  const spacing = n > 6 ? 128 : n > 5 ? 155 : 178;
-  const scale = n > 6 ? .92 : n > 5 ? .97 : 1.1;
+  const spacing = n > 6 ? 128 : n > 5 ? 155 : 183;
+  const scale = n > 6 ? .92 : n > 5 ? .97 : 1.16;
   let hovered = -1;
   const spots = d.hand.map((inst, i) => {
     const t = i - (n - 1) / 2;
