@@ -247,8 +247,12 @@ function drawCard(inst, x, y, opts = {}) {
   const lines = wrap(upgradedText(card, up), 19).slice(0, 3);
   lines.forEach((line, i) =>
     text(line, CARD_W / 2, 209 + (i - (lines.length - 1) / 2) * 17.5, 14, '#2c2110', 'center', SANS, 700));
-  /* cost orb, rarity gem */
+  /* cost orb, rarity gem, and big corner numbers a thumbnail can read */
   orb(24, 24, 19, '#8a4d05', '#f0a83c', String(card.cost), 23, '#fff3d0');
+  const fx = card.fx || {};
+  if (fx.dmg) orb(22, CARD_H - 22, 20, '#7a1420', '#e04a3c', String(fx.dmg * (fx.hits || 1) + (up ? 3 : 0)), 20, '#fff3d0');
+  if (fx.block) orb(CARD_W - 22, CARD_H - 22, 20, '#123a6e', '#3c8ae0', String(fx.block + (up ? 3 : 0)), 20, '#eaf6ff');
+  if (fx.heal && !fx.block) orb(CARD_W - 22, CARD_H - 22, 20, '#14532d', '#3cb371', String(fx.heal + (up ? 2 : 0)), 20, '#eafff2');
   diamond(CARD_W / 2, CARD_H - 6, 11, rare.gem);
   if (opts.dim) { rr(0, 0, CARD_W, CARD_H, 15); ctx.fillStyle = 'rgba(6,9,26,.58)'; ctx.fill(); }
   if (opts.price !== undefined) {
@@ -646,7 +650,7 @@ function drawDuel() {
   ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
   ctx.beginPath(); ctx.ellipse(640, 560, 520, 252, 0, 0, 7);
   const felt = ctx.createRadialGradient(640, 470, 60, 640, 560, 540);
-  felt.addColorStop(0, '#175263'); felt.addColorStop(.55, '#0e3547'); felt.addColorStop(1, '#08222f');
+  felt.addColorStop(0, '#2a9db8'); felt.addColorStop(.55, '#17708c'); felt.addColorStop(1, '#0d4a63');
   ctx.fillStyle = felt; ctx.fill(); ctx.restore();
   ctx.beginPath(); ctx.ellipse(640, 560, 520, 252, 0, 0, 7);
   ctx.strokeStyle = '#c99a4a'; ctx.lineWidth = 7; ctx.stroke();
@@ -744,7 +748,7 @@ function drawDuel() {
     const lit = i < d.chain;
     ctx.strokeStyle = 'rgba(240,199,110,.65)';
     ctx.beginPath(); ctx.moveTo(x, y - 16); ctx.lineTo(x, y - 8); ctx.stroke();
-    if (lit) orb(x, y, 14, '#8a4d05', '#f6b84a', '✦', 13, '#fff3d0');
+    if (lit) orb(x, y, 21, '#8a4d05', '#ffb02e', '+2', 15, '#fff3d0');
     else {
       ctx.beginPath(); ctx.ellipse(x, y, 10, 13, 0, 0, 7);
       ctx.fillStyle = 'rgba(16,24,52,.92)'; ctx.fill();
