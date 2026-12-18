@@ -618,8 +618,8 @@ function drawTitle() {
              { scale: 1.13, rot: t * .075, glow: i === 2 || i === 5 });
   });
   /* corner promises, all of them kept */
-  panel(322, 758, 636, 36, 18, 'rgba(8,11,30,.92)');
-  text('32 CARDS  ·  4 SUITS  ·  8 NIGHTS  ·  5 RIVALS  ·  3 MODES',
+  panel(252, 758, 776, 36, 18, 'rgba(8,11,30,.92)');
+  text('64 CARD FORMS  ·  5 RIVALS  ·  6 RELICS  ·  3 MODES  ·  ENDLESS SEEDS',
        W/2, 777, 15, '#ffe2a8', 'center', SANS, 800, 2);
   vignette(.34);
 }
@@ -1061,11 +1061,12 @@ function drawHelp() {
     ['✦', 'The Lantern Chain', 'Each turn the moon favours one suit. Play favoured cards — or keep\nmatching the last suit — and every lantern you light adds +2 to the\nnext card. A chain of four turns a lantern into a comet.'],
     ['⚔', 'Read the rival', 'Their next move is always shown, damage and all. Block it, frost it\nweaker, or finish them first. Burn ticks, Vulnerable multiplies.'],
     ['☾', 'Eight nights', 'Duels, markets and quiet harbours, with a choice of harbours on\nsome nights. Elites pay better and hit harder. The whale is waiting.'],
-    ['◎', 'Build the deck', 'Win cards, buy relics, gild favourites at rest. Thirty-two cards, four\nsuits, six relics — no two seeds sail the same voyage.'],
+    ['◎', 'Build the deck', 'Win cards, buy relics, gild favourites at rest. 32 cards × gilded forms\n= 64 card forms, four suits, six relics, three modes, endless seeds.'],
+    ['★', 'Keywords & honours', 'Burn · Frost · Vulnerable · Block · Strength. Earn honours: Chain ×5,\nWhale Waker, Rich Captain, Untouched, Boss Rush Champion.'],
     ['⌨', 'Controls', 'Click cards, or press 1–7. Space ends the turn. D deck · H help ·\nM mute. ?seed=1234 replays a voyage exactly.'],
   ];
   rows.forEach(([glyph, title, body], i) => {
-    const y = 196 + i * 96;
+    const y = 188 + i * 79;
     orb(330, y + 18, 27, '#16265c', '#3c5aa8', glyph, 25);
     text(title.toUpperCase(), 384, y, 17, '#ffe2a8', 'left', SANS, 800, 1.5);
     body.split('\n').forEach((l, j) => text(l, 384, y + 28 + j * 21, 15, '#d7def5', 'left', SANS, 600));
@@ -1135,15 +1136,15 @@ function openScreen(name) {
     startDuel(name === 'boss' ? 4 : 3, name === 'boss' ? 'boss' : 'elite',
               name === 'boss' ? 'The Starfall' : 'Aurora Peak');
     const d = G.duel;
-    d.hp = name === 'boss' ? 86 : 67; d.turn = 4; d.energy = 3; d.blockP = 14; d.strengthP = 1;
-    d.burn = 3; d.frost = 1; d.vuln = 2; d.chain = 3; d.lastSuit = 'tide'; d.favoured = 'tide';
+    d.hp = name === 'boss' ? 86 : 34; d.turn = 4; d.energy = 3; d.blockP = 14; d.strengthP = 1;
+    d.burn = 5; d.frost = 1; d.vuln = 2; d.chain = 5; d.lastSuit = 'tide'; d.favoured = 'tide';
     d.moveIdx = 0; d.enemyHand = 4;
     d.hand = ['aurora-stag','storm-shoal','maple-phoenix','star-cat','vine-dragon']
       .map((id, i) => ({ id, up: i === 4 }));
     d.draw = G.deck.slice(0, 7); d.discard = G.deck.slice(7, 12);
     d.played = { inst: { id: 'lightning-koi', up: false }, at: clock };
     d.log = ['MOON PRINCESS — Petal Feint'];
-    floater(1146, 232, '−21', '#ffdf9a', 48);
+    floater(1146, 232, '−38', '#ffdf9a', 56);
     burst(1140, 290, '#6fe3f0', 34);
   } else if (name === 'map') {
     seasonedVoyage(); G.night = 3;

@@ -28,7 +28,9 @@ numbers, is how voyages are won.
   best chain, and both captains' fates.
 - **Three modes**: the eight-night Voyage, Boss Rush (all five rivals back to
   back), and Endless Voyage after the whale; plus a collection screen showing
-  all 32 cards.
+  all 32 cards (64 forms with gilded upgrades), five keywords (Burn, Frost,
+  Vulnerable, Block, Strength) and honours to earn (Chain ×5, Whale Waker,
+  Rich Captain, Untouched, Boss Rush Champion).
 
 ## Controls
 
